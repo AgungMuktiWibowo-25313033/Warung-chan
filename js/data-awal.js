@@ -18,8 +18,8 @@ const pemasokPasar = new Pemasok(sistem.idBaru(), "Pasar Tradisional (kulakan se
 const pemasokRoti = new Pemasok(sistem.idBaru(), "Sales Roti Keliling", "0857-1122-3344", "Datang tiap Senin dan Kamis");
 sistem.daftarPemasok.push(pemasokAgen, pemasokDistributor, pemasokPasar, pemasokRoti);
 
-const akunPemilik = new Pengguna(sistem.idBaru(), "Pak Chan", "pemilik", "warung123", "pemilik");
-const akunPenjaga = new Pengguna(sistem.idBaru(), "Sari", "penjaga", "warung123", "penjaga");
+const akunPemilik = new Pemilik(sistem.idBaru(), "Pak Chan", "pemilik", "warung123");
+const akunPenjaga = new Penjaga(sistem.idBaru(), "Sari", "penjaga", "warung123");
 sistem.daftarPengguna.push(akunPemilik, akunPenjaga);
 
 // [nama, kategori, stok awal, satuan, harga beli, harga jual, stok minimum]

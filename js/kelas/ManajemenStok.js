@@ -283,7 +283,7 @@ class ManajemenStok {
       throw new Error("Username \"" + username + "\" sudah dipakai akun lain.");
     }
     if (String(password).length < 6) throw new Error("Password minimal 6 karakter.");
-    const pengguna = new Pengguna(this.idBaru(), nama, username, password, peran);
+    const pengguna = Pengguna.buat(this.idBaru(), nama, username, password, peran);
     this.daftarPengguna.push(pengguna);
     return pengguna;
   }
@@ -297,11 +297,23 @@ class ManajemenStok {
     if (p.id === this.penggunaAktif.id && peran !== "pemilik") {
       throw new Error("Kamu sedang masuk sebagai pemilik, peran akun sendiri tidak bisa diturunkan.");
     }
-    p.nama = nama; p.username = username; p.peran = peran;
-    if (passwordBaru) {
-      if (String(passwordBaru).length < 6) throw new Error("Password minimal 6 karakter.");
-      p.password = passwordBaru;
+    if (passwordBaru && String(passwordBaru).length < 6) {
+      throw new Error("Password minimal 6 karakter.");
     }
+    if (p.peran !== peran) {
+      // Peran berubah = class-nya ikut berubah (Pemilik <-> Penjaga),
+      // jadi object-nya dibuat ulang sebagai turunan yang sesuai.
+      const pengganti = Pengguna.buat(p.id, nama, username,
+        passwordBaru || p.password, peran);
+      pengganti.aktif = p.aktif;
+      this.daftarPengguna[this.daftarPengguna.indexOf(p)] = pengganti;
+      if (this.penggunaAktif && this.penggunaAktif.id === p.id) {
+        this.penggunaAktif = pengganti;
+      }
+      return pengganti;
+    }
+    p.nama = nama; p.username = username;
+    if (passwordBaru) p.password = passwordBaru;
     return p;
   }
   aturAktifPengguna(id, aktif) {

@@ -127,7 +127,7 @@ $("tombolKeluar").addEventListener("click", () => {
 // ---------- Pindah halaman ----------
 function pindahHalaman(nama) {
   // Penjaga warung tidak bisa membuka halaman khusus pemilik
-  if (!apakahPemilik() && ["data-master", "laporan", "pengguna"].includes(nama)) {
+  if (sistem.penggunaAktif && !sistem.penggunaAktif.bolehAkses(nama)) {
     tampilkanToast("Halaman itu hanya untuk pemilik warung.", true);
     nama = "dashboard";
   }
