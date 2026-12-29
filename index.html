@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Warung Chan: Sistem Informasi Manajemen Stok Barang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<body>
+
+<!-- ================= LAYAR LOGIN (F-01) ================= -->
+<div class="layar-login" id="layarLogin">
+  <div>
+    <div class="kotak-login">
+      <div class="kepala-login">
+        <div class="logo" aria-hidden="true">WC</div>
+        <h1>Warung Chan</h1>
+        <p>Sistem Informasi Manajemen Stok Barang</p>
+      </div>
+      <form class="isi-login" id="formLogin">
+        <h2>Masuk sebagai siapa?</h2>
+        <div class="pilih-peran" role="group" aria-label="Pilih peran">
+          <button type="button" id="peranPemilik" class="terpilih" aria-pressed="true">
+            Pemilik
+            <small>Semua fitur, harga beli, laba, laporan, akun</small>
+          </button>
+          <button type="button" id="peranPenjaga" aria-pressed="false">
+            Penjaga warung
+            <small>Catat penjualan, barang masuk, cek stok</small>
+          </button>
+        </div>
+        <div class="pesan-error" id="errorLogin" role="alert"></div>
+        <div class="kisi-form" style="grid-template-columns:1fr">
+          <div class="kolom-form">
+            <label for="loginUsername">Username</label>
+            <input id="loginUsername" autocomplete="username" required placeholder="Isi username" />
+          </div>
+          <div class="kolom-form">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Isi password" />
+          </div>
+        </div>
+        <button type="submit" class="tombol tombol-utama tombol-besar" style="width:100%;margin-top:20px">Masuk</button>
+        <p class="akun-contoh">
+          Akun contoh untuk dicoba:<br />
+          Pemilik: <b>pemilik</b> / <b>warung123</b><br />
+          Penjaga: <b>penjaga</b> / <b>warung123</b>
+        </p>
+      </form>
+    </div>
+    <p class="kaki-login">Tugas mata kuliah Pemrograman Berorientasi Objek</p>
+  </div>
+</div>
+
+<!-- ================= APLIKASI ================= -->
+<div class="kerangka" id="aplikasi" hidden>
+
+  <aside class="sidebar">
+    <div class="merek">
+      <div class="logo" aria-hidden="true">WC</div>
+      <h1>Warung Chan</h1>
+      <p>Manajemen stok barang</p>
+    </div>
+
+    <nav class="menu" id="menuUtama" aria-label="Menu utama">
+      <button type="button" data-halaman="dashboard" class="aktif" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="8" height="9" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button type="button" data-halaman="penjualan">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg>
+        Penjualan
+      </button>
+      <button type="button" data-halaman="barang-masuk">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="M12 3v10M8.5 9.5 12 13l3.5-3.5"/></svg>
+        Barang Masuk
+      </button>
+      <button type="button" data-halaman="stok">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Stok Barang
+        <span class="lencana" id="lencanaMenipis" title="Barang perlu dibeli lagi">0</span>
+      </button>
+      <button type="button" data-halaman="data-master" data-khusus-pemilik>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v13c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-13"/><path d="M4 12c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8"/></svg>
+        Data Master
+      </button>
+      <button type="button" data-halaman="laporan" data-khusus-pemilik>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-8"/></svg>
+        Laporan
+      </button>
+      <button type="button" data-halaman="pengguna" data-khusus-pemilik>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.2 3.1-5 6-5s5.2 1.8 6 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M18.5 15.4c1.4.8 2.3 2.3 2.7 4.6"/></svg>
+        Pengguna
+      </button>
+    </nav>
+
+    <div class="bawah">
+      <div class="pengguna-aktif">
+        <b id="namaPenggunaAktif"></b>
+        <span id="peranPenggunaAktif"></span>
+      </div>
+      <button type="button" class="tombol-keluar" id="tombolKeluar">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/></svg>
+        Keluar
+      </button>
+      <p class="keterangan-pbo">Tugas mata kuliah<br /><b>Pemrograman Berorientasi Objek</b></p>
+    </div>
+  </aside>
+
+  <main class="konten">
+    <div class="bilah-atas">
+      <span class="tanggal" id="tanggalHariIni"></span>
+      <span class="spasi"></span>
+      <span class="sapaan" id="sapaanPengguna"></span>
+    </div>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="halaman aktif" id="halaman-dashboard">
+      <div class="judul-halaman">
+        <h2>Dashboard Warung Chan</h2>
+        <p>Penjualan hari ini, barang yang perlu dibeli lagi, dan barang yang hampir kedaluwarsa, semua di satu tempat.</p>
+      </div>
+
+      <div class="statistik" id="statistikDashboard"></div>
+
+      <div class="aksi-cepat">
+        <button type="button" class="tombol tombol-utama tombol-besar" data-ke-halaman="penjualan">+ Penjualan</button>
+        <button type="button" class="tombol tombol-garis tombol-besar" data-ke-halaman="barang-masuk">+ Barang Masuk</button>
+      </div>
+
+      <div class="duo">
+        <div class="panel">
+          <h3>Perlu dibeli lagi</h3>
+          <p class="subjudul">Stok sudah di batas minimum atau habis</p>
+          <ul class="daftar-peringatan" id="daftarPerluDibeli"></ul>
+        </div>
+        <div class="panel">
+          <h3>Hampir kedaluwarsa</h3>
+          <p class="subjudul">Kedaluwarsa dalam 30 hari ke depan</p>
+          <ul class="daftar-peringatan" id="daftarKedaluwarsa"></ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="kepala-panel">
+          <h3>Pergerakan stok terakhir</h3>
+          <button type="button" class="tombol tombol-garis" data-ke-halaman="stok">Lihat semua stok</button>
+        </div>
+        <ul class="riwayat" id="mutasiTerakhir"></ul>
+      </div>
+    </section>
+
+    <!-- ============ PENJUALAN / KASIR (F-04) ============ -->
+    <section class="halaman" id="halaman-penjualan">
+      <div class="judul-halaman">
+        <h2>Penjualan</h2>
+        <p>Cari barang, masukkan ke keranjang, isi uang bayar, kembaliannya dihitung otomatis.</p>
+      </div>
+
+      <div class="kasir">
+        <div class="panel">
+          <h3>Pilih barang</h3>
+          <p class="subjudul">Ketuk barang untuk memasukkannya ke keranjang</p>
+          <div class="pencarian">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="cariKasir" placeholder="Cari nama atau kode barang" aria-label="Cari barang untuk dijual" />
+          </div>
+          <ul class="daftar-pilih" id="daftarPilihBarang"></ul>
+        </div>
+
+        <div class="panel keranjang">
+          <h3>Keranjang</h3>
+          <p class="subjudul" id="catatanKeranjang">Belum ada barang</p>
+          <div id="strukTerakhir"></div>
+          <ul class="isi-keranjang" id="isiKeranjang"></ul>
+          <div class="ringkasan-bayar">
+            <div class="baris-total">
+              <span class="label-total">Total</span>
+              <span class="nilai-total" id="totalKeranjang">Rp0</span>
+            </div>
+            <div class="kolom-form">
+              <label for="uangBayar">Uang bayar (Rp)</label>
+              <input id="uangBayar" type="number" min="0" step="500" placeholder="0" inputmode="numeric" />
+              <div class="tombol-uang">
+                <button type="button" data-uang="pas">Uang pas</button>
+                <button type="button" data-uang="20000">20rb</button>
+                <button type="button" data-uang="50000">50rb</button>
+                <button type="button" data-uang="100000">100rb</button>
+              </div>
+            </div>
+            <div class="baris-kembali">
+              <span class="label-kembali">Kembali</span>
+              <span class="nilai-kembali" id="nilaiKembali">Rp0</span>
+            </div>
+            <div class="pesan-error" id="errorPenjualan" role="alert"></div>
+            <button type="button" class="tombol tombol-utama tombol-besar tombol-simpan-penjualan" id="tombolSimpanPenjualan">Simpan Penjualan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel jarak-atas">
+        <div class="kepala-panel">
+          <h3>Riwayat penjualan</h3>
+          <span class="sapaan" id="ringkasPenjualanHariIni"></span>
+        </div>
+        <ul class="riwayat" id="riwayatPenjualan"></ul>
+      </div>
+    </section>
+
+    <!-- ============ BARANG MASUK (F-03) ============ -->
+    <section class="halaman" id="halaman-barang-masuk">
+      <div class="judul-halaman">
+        <h2>Barang Masuk</h2>
+        <p>Catat barang yang baru dibeli dari pemasok. Stok langsung bertambah dan harga beli mengikuti pembelian terakhir.</p>
+      </div>
+
+      <div class="duo jarak-atas" style="grid-template-columns:.95fr 1.05fr">
+        <form class="panel" id="formBarangMasuk">
+          <h3>Catat pembelian</h3>
+          <p class="subjudul">Isi sesuai nota dari pemasok</p>
+          <div class="pesan-error" id="errorBarangMasuk" role="alert"></div>
+          <div class="kisi-form" style="grid-template-columns:1fr">
+            <div class="kolom-form">
+              <label for="bmPemasok">Pemasok</label>
+              <select id="bmPemasok"></select>
+            </div>
+            <div class="kolom-form">
+              <label for="bmBarang">Barang</label>
+              <select id="bmBarang" required></select>
+              <span class="petunjuk">Barang belum ada di daftar? Pilih "+ Barang baru (isi sendiri)".</span>
+            </div>
+          </div>
+          <div id="bmBarangBaru" hidden>
+            <div class="kisi-form" style="grid-template-columns:1fr">
+              <div class="kolom-form">
+                <label for="bmNamaBaru">Nama barang baru</label>
+                <input id="bmNamaBaru" placeholder="Contoh: Kopi Sachet" />
+              </div>
+            </div>
+            <div class="kisi-form">
+              <div class="kolom-form">
+                <label for="bmKategoriBaru">Kategori</label>
+                <select id="bmKategoriBaru"></select>
+              </div>
+              <div class="kolom-form">
+                <label for="bmSatuanBaru">Satuan jual</label>
+                <select id="bmSatuanBaru">
+                  <option>pcs</option><option>kg</option><option>liter</option>
+                  <option>bungkus</option><option>botol</option><option>renteng</option><option>karton</option>
+                </select>
+              </div>
+              <div class="kolom-form">
+                <label for="bmHargaJualBaru">Harga jual (Rp)</label>
+                <input id="bmHargaJualBaru" type="number" min="0" step="100" placeholder="15000" inputmode="numeric" />
+              </div>
+              <div class="kolom-form">
+                <label for="bmStokMinimumBaru">Stok minimum</label>
+                <input id="bmStokMinimumBaru" type="number" min="0" step="1" value="5" inputmode="numeric" />
+              </div>
+            </div>
+          </div>
+          <div class="info-stok-form" id="infoBarangMasuk" style="margin-top:15px"></div>
+          <div class="kisi-form">
+            <div class="kolom-form">
+              <label for="bmJumlah">Jumlah masuk</label>
+              <input id="bmJumlah" type="number" min="1" step="1" required placeholder="10" inputmode="numeric" />
+            </div>
+            <div class="kolom-form">
+              <label for="bmHargaBeli">Harga beli per satuan (Rp)</label>
+              <input id="bmHargaBeli" type="number" min="0" step="100" required placeholder="10000" inputmode="numeric" />
+            </div>
+            <div class="kolom-form penuh">
+              <label for="bmKedaluwarsa">Tanggal kedaluwarsa (boleh kosong)</label>
+              <input id="bmKedaluwarsa" type="date" />
+              <span class="petunjuk">Dipakai untuk peringatan 30 hari sebelum kedaluwarsa.</span>
+            </div>
+          </div>
+          <button type="submit" class="tombol tombol-utama tombol-besar" style="width:100%;margin-top:18px">Simpan Barang Masuk</button>
+        </form>
+
+        <div class="panel">
+          <div class="kepala-panel">
+            <h3>Riwayat pembelian</h3>
+            <span class="sapaan" id="ringkasPembelian"></span>
+          </div>
+          <ul class="riwayat" id="riwayatPembelian"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STOK BARANG (F-06, F-05, F-08) ============ -->
+    <section class="halaman" id="halaman-stok">
+      <div class="judul-halaman">
+        <h2>Stok Barang</h2>
+        <p id="penjelasanStok">Cari barang dan lihat sisa stoknya. Barang menipis ditandai kuning, yang habis ditandai merah.</p>
+      </div>
+
+      <div class="panel jarak-atas">
+        <div class="baris-alat">
+          <div class="pencarian">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="cariStok" placeholder="Cari nama atau kode barang" aria-label="Cari barang" />
+          </div>
+          <select class="pilih-urut" id="urutStok" aria-label="Urutkan stok">
+            <option value="nama">Urutkan: nama A sampai Z</option>
+            <option value="stok-rendah">Urutkan: stok terendah</option>
+            <option value="stok-tinggi">Urutkan: stok tertinggi</option>
+            <option value="harga-tinggi">Urutkan: harga tertinggi</option>
+          </select>
+        </div>
+        <div class="filter-kategori" id="filterKategoriStok" role="group" aria-label="Saring menurut kategori" style="margin-bottom:15px"></div>
+        <div class="tabel-bungkus">
+          <table>
+            <thead id="kepalaTabelStok"></thead>
+            <tbody id="isiTabelStok"></tbody>
+          </table>
+        </div>
+        <div class="kaki-tabel">
+          <span id="infoJumlahStok"></span>
+          <span id="infoNilaiStok"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DATA MASTER (F-02, pemilik) ============ -->
+    <section class="halaman" id="halaman-data-master">
+      <div class="judul-halaman">
+        <h2>Data Master</h2>
+        <p>Barang, kategori, dan pemasok yang dipakai warung. Barang lama dinonaktifkan, tidak dihapus, supaya riwayatnya tetap ada.</p>
+      </div>
+
+      <div class="tab-baris" role="group" aria-label="Pilih data master">
+        <button type="button" data-tab-master="barang" class="aktif">Barang</button>
+        <button type="button" data-tab-master="kategori">Kategori</button>
+        <button type="button" data-tab-master="pemasok">Pemasok</button>
+      </div>
+
+      <div class="panel" id="panelMasterBarang">
+        <div class="kepala-panel">
+          <h3>Daftar barang</h3>
+          <button type="button" class="tombol tombol-utama" id="tombolTambahBarang">+ Tambah Barang</button>
+        </div>
+        <div class="tabel-bungkus">
+          <table>
+            <thead><tr><th scope="col">Barang</th><th scope="col">Kategori</th><th scope="col">Harga beli / jual</th><th scope="col">Stok</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+            <tbody id="isiMasterBarang"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" id="panelMasterKategori" hidden>
+        <div class="kepala-panel">
+          <h3>Daftar kategori</h3>
+          <button type="button" class="tombol tombol-utama" id="tombolTambahKategori">+ Tambah Kategori</button>
+        </div>
+        <div class="tabel-bungkus">
+          <table>
+            <thead><tr><th scope="col">Kategori</th><th scope="col">Jenis barang</th><th scope="col">Total unit</th><th scope="col">Aksi</th></tr></thead>
+            <tbody id="isiMasterKategori"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" id="panelMasterPemasok" hidden>
+        <div class="kepala-panel">
+          <h3>Daftar pemasok</h3>
+          <button type="button" class="tombol tombol-utama" id="tombolTambahPemasok">+ Tambah Pemasok</button>
+        </div>
+        <div class="tabel-bungkus">
+          <table>
+            <thead><tr><th scope="col">Pemasok</th><th scope="col">Telepon</th><th scope="col">Alamat</th><th scope="col">Pembelian tercatat</th><th scope="col">Aksi</th></tr></thead>
+            <tbody id="isiMasterPemasok"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LAPORAN (F-09, pemilik) ============ -->
+    <section class="halaman" id="halaman-laporan">
+      <div class="judul-halaman">
+        <h2>Laporan</h2>
+        <p>Laporan stok, pembelian, penjualan, dan laba kotor. Semuanya bisa diunduh sebagai CSV untuk dibuka di Excel.</p>
+      </div>
+
+      <div class="tab-baris" role="group" aria-label="Pilih jenis laporan">
+        <button type="button" data-laporan="stok" class="aktif">Stok</button>
+        <button type="button" data-laporan="pembelian">Pembelian</button>
+        <button type="button" data-laporan="penjualan">Penjualan</button>
+        <button type="button" data-laporan="laba">Laba Kotor</button>
+      </div>
+
+      <div class="statistik tiga" id="statistikLaporan"></div>
+
+      <div class="panel">
+        <div class="kepala-panel">
+          <h3 id="judulLaporan">Laporan stok</h3>
+          <button type="button" class="tombol tombol-utama" id="tombolUnduhCsv">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M12 15l-4-4M12 15l4-4M4 19h16"/></svg>
+            Unduh CSV
+          </button>
+        </div>
+        <div id="grafikLaporan"></div>
+        <div class="tabel-bungkus">
+          <table>
+            <thead id="kepalaTabelLaporan"></thead>
+            <tbody id="isiTabelLaporan"></tbody>
+          </table>
+        </div>
+        <div class="kaki-tabel"><span id="kakiLaporan"></span></div>
+      </div>
+
+    </section>
+
+    <!-- ============ PENGGUNA (F-10, pemilik) ============ -->
+    <section class="halaman" id="halaman-pengguna">
+      <div class="judul-halaman">
+        <h2>Akun Pengguna</h2>
+        <p>Pemilik bisa semua fitur. Penjaga warung hanya mencatat penjualan, barang masuk, dan mengecek stok.</p>
+      </div>
+
+      <div class="panel jarak-atas">
+        <div class="kepala-panel">
+          <h3>Daftar akun</h3>
+          <button type="button" class="tombol tombol-utama" id="tombolTambahPengguna">+ Tambah Akun</button>
+        </div>
+        <div class="tabel-bungkus">
+          <table>
+            <thead><tr><th scope="col">Nama</th><th scope="col">Username</th><th scope="col">Peran</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+            <tbody id="isiTabelPengguna"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="kaki">
+      Sistem Informasi Manajemen Stok Barang pada Warung Berbasis Web<br />
+      Warung Chan, tugas mata kuliah Pemrograman Berorientasi Objek
+    </footer>
+  </main>
+</div>
+
+<!-- ================= MODAL ================= -->
+
+<!-- Form barang (data master) -->
+<div class="latar-modal" id="modalBarang" role="dialog" aria-modal="true" aria-labelledby="judulModalBarang">
+  <div class="modal">
+    <div class="kepala-modal">
+      <small>Data master barang</small>
+      <h3 id="judulModalBarang">Tambah barang baru</h3>
+      <button type="button" class="tombol-tutup" data-tutup aria-label="Tutup form barang">✕</button>
+    </div>
+    <form id="formBarang">
+      <div class="isi-modal">
+        <div class="pesan-error" id="errorBarang" role="alert"></div>
+        <div class="kisi-form">
+          <div class="kolom-form penuh">
+            <label for="fNamaBarang">Nama barang</label>
+            <input id="fNamaBarang" required placeholder="Contoh: Beras Premium 5 kg" />
+          </div>
+          <div class="kolom-form">
+            <label for="fKategoriBarang">Kategori</label>
+            <select id="fKategoriBarang" required></select>
+          </div>
+          <div class="kolom-form">
+            <label for="fSatuanBarang">Satuan jual</label>
+            <select id="fSatuanBarang">
+              <option>pcs</option><option>kg</option><option>liter</option>
+              <option>bungkus</option><option>botol</option><option>renteng</option><option>karton</option>
+            </select>
+          </div>
+          <div class="kolom-form" id="kolomStokAwal">
+            <label for="fStokAwal">Stok awal</label>
+            <input id="fStokAwal" type="number" min="0" step="1" value="0" inputmode="numeric" />
+          </div>
+          <div class="kolom-form">
+            <label for="fStokMinimum">Stok minimum</label>
+            <input id="fStokMinimum" type="number" min="0" step="1" required placeholder="5" inputmode="numeric" />
+          </div>
+          <div class="kolom-form">
+            <label for="fHargaBeliBarang">Harga beli (Rp)</label>
+            <input id="fHargaBeliBarang" type="number" min="0" step="100" required placeholder="10000" inputmode="numeric" />
+          </div>
+          <div class="kolom-form">
+            <label for="fHargaJualBarang">Harga jual (Rp)</label>
+            <input id="fHargaJualBarang" type="number" min="0" step="100" required placeholder="12000" inputmode="numeric" />
+          </div>
+        </div>
+      </div>
+      <div class="kaki-modal">
+        <button type="button" class="tombol tombol-garis" data-tutup>Batal</button>
+        <button type="submit" class="tombol tombol-utama">Simpan Barang</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Form kategori -->
+<div class="latar-modal" id="modalKategori" role="dialog" aria-modal="true" aria-labelledby="judulModalKategori">
+  <div class="modal" style="max-width:460px">
+    <div class="kepala-modal">
+      <small>Data master kategori</small>
+      <h3 id="judulModalKategori">Tambah kategori</h3>
+      <button type="button" class="tombol-tutup" data-tutup aria-label="Tutup form kategori">✕</button>
+    </div>
+    <form id="formKategori">
+      <div class="isi-modal">
+        <div class="pesan-error" id="errorKategori" role="alert"></div>
+        <div class="kolom-form">
+          <label for="fNamaKategori">Nama kategori</label>
+          <input id="fNamaKategori" required placeholder="Contoh: Sembako" />
+        </div>
+      </div>
+      <div class="kaki-modal">
+        <button type="button" class="tombol tombol-garis" data-tutup>Batal</button>
+        <button type="submit" class="tombol tombol-utama">Simpan Kategori</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Form pemasok -->
+<div class="latar-modal" id="modalPemasok" role="dialog" aria-modal="true" aria-labelledby="judulModalPemasok">
+  <div class="modal">
+    <div class="kepala-modal">
+      <small>Data master pemasok</small>
+      <h3 id="judulModalPemasok">Tambah pemasok</h3>
+      <button type="button" class="tombol-tutup" data-tutup aria-label="Tutup form pemasok">✕</button>
+    </div>
+    <form id="formPemasok">
+      <div class="isi-modal">
+        <div class="pesan-error" id="errorPemasok" role="alert"></div>
+        <div class="kisi-form">
+          <div class="kolom-form penuh">
+            <label for="fNamaPemasok">Nama pemasok</label>
+            <input id="fNamaPemasok" required placeholder="Contoh: Agen Sembako Makmur" />
+          </div>
+          <div class="kolom-form">
+            <label for="fTeleponPemasok">Telepon (boleh kosong)</label>
+            <input id="fTeleponPemasok" placeholder="08xx-xxxx-xxxx" inputmode="tel" />
+          </div>
+          <div class="kolom-form">
+            <label for="fAlamatPemasok">Alamat (boleh kosong)</label>
+            <input id="fAlamatPemasok" placeholder="Contoh: Pasar Tugu" />
+          </div>
+        </div>
+      </div>
+      <div class="kaki-modal">
+        <button type="button" class="tombol tombol-garis" data-tutup>Batal</button>
+        <button type="submit" class="tombol tombol-utama">Simpan Pemasok</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Form pengguna -->
+<div class="latar-modal" id="modalPengguna" role="dialog" aria-modal="true" aria-labelledby="judulModalPengguna">
+  <div class="modal">
+    <div class="kepala-modal">
+      <small>Akun pengguna</small>
+      <h3 id="judulModalPengguna">Tambah akun</h3>
+      <button type="button" class="tombol-tutup" data-tutup aria-label="Tutup form pengguna">✕</button>
+    </div>
+    <form id="formPengguna">
+      <div class="isi-modal">
+        <div class="pesan-error" id="errorPengguna" role="alert"></div>
+        <div class="kisi-form">
+          <div class="kolom-form penuh">
+            <label for="fNamaPengguna">Nama</label>
+            <input id="fNamaPengguna" required placeholder="Contoh: Sari" />
+          </div>
+          <div class="kolom-form">
+            <label for="fUsernamePengguna">Username</label>
+            <input id="fUsernamePengguna" required placeholder="Contoh: sari" autocomplete="off" />
+          </div>
+          <div class="kolom-form">
+            <label for="fPeranPengguna">Peran</label>
+            <select id="fPeranPengguna">
+              <option value="penjaga">Penjaga warung</option>
+              <option value="pemilik">Pemilik</option>
+            </select>
+          </div>
+          <div class="kolom-form penuh">
+            <label for="fPasswordPengguna" id="labelPasswordPengguna">Password</label>
+            <input id="fPasswordPengguna" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password" />
+            <span class="petunjuk" id="petunjukPassword"></span>
+          </div>
+        </div>
+      </div>
+      <div class="kaki-modal">
+        <button type="button" class="tombol tombol-garis" data-tutup>Batal</button>
+        <button type="submit" class="tombol tombol-utama">Simpan Akun</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Penyesuaian stok (F-05, pemilik) -->
+<div class="latar-modal" id="modalPenyesuaian" role="dialog" aria-modal="true" aria-labelledby="judulModalPenyesuaian">
+  <div class="modal">
+    <div class="kepala-modal">
+      <small>Penyesuaian stok</small>
+      <h3 id="judulModalPenyesuaian">Sesuaikan stok</h3>
+      <button type="button" class="tombol-tutup" data-tutup aria-label="Tutup penyesuaian stok">✕</button>
+    </div>
+    <form id="formPenyesuaian">
+      <div class="isi-modal">
+        <div class="pesan-error" id="errorPenyesuaian" role="alert"></div>
+        <div class="info-stok-form" id="infoPenyesuaian"></div>
+        <div class="kisi-form" style="grid-template-columns:1fr">
+          <div class="kolom-form">
+            <label for="fStokFisik">Stok hasil hitung fisik di rak</label>
+            <input id="fStokFisik" type="number" min="0" step="1" required placeholder="0" inputmode="numeric" />
+            <span class="petunjuk" id="petunjukSelisih"></span>
+          </div>
+          <div class="kolom-form">
+            <label for="fAlasanPenyesuaian">Alasan penyesuaian (wajib diisi)</label>
+            <textarea id="fAlasanPenyesuaian" required placeholder="Contoh: 2 bungkus rusak kena air, dibuang"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="kaki-modal">
+        <button type="button" class="tombol tombol-garis" data-tutup>Batal</button>
+        <button type="submit" class="tombol tombol-utama">Simpan Penyesuaian</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Riwayat mutasi per barang (F-08, pemilik) -->
+<div class="latar-modal" id="modalRiwayatBarang" role="dialog" aria-modal="true" aria-labelledby="judulModalRiwayat">
+  <div class="modal lebar">
+    <div class="kepala-modal">
+      <small>Riwayat keluar masuk</small>
+      <h3 id="judulModalRiwayat">Riwayat barang</h3>
+      <button type="button" class="tombol-tutup" data-tutup aria-label="Tutup riwayat barang">✕</button>
+    </div>
+    <div class="isi-modal">
+      <div class="info-stok-form" id="infoRiwayatBarang"></div>
+      <ul class="riwayat" id="daftarRiwayatBarang"></ul>
+    </div>
+    <div class="kaki-modal">
+      <button type="button" class="tombol tombol-garis" data-tutup>Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Konfirmasi umum: batalkan transaksi, nonaktifkan, hapus data master -->
+<div class="latar-modal" id="modalKonfirmasi" role="dialog" aria-modal="true" aria-labelledby="judulModalKonfirmasi">
+  <div class="modal" style="max-width:470px">
+    <div class="kepala-modal">
+      <small>Konfirmasi</small>
+      <h3 id="judulModalKonfirmasi">Yakin?</h3>
+      <button type="button" class="tombol-tutup" data-tutup aria-label="Tutup konfirmasi">✕</button>
+    </div>
+    <div class="isi-modal" style="text-align:center">
+      <div class="pesan-error" id="errorKonfirmasi" role="alert"></div>
+      <p id="teksKonfirmasi" style="font-size:16.5px"></p>
+    </div>
+    <div class="kaki-modal">
+      <button type="button" class="tombol tombol-garis" data-tutup>Batal</button>
+      <button type="button" class="tombol tombol-merah" id="tombolYakinKonfirmasi">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/kelas/Pengguna.js"></script>
+<script src="js/kelas/Kategori.js"></script>
+<script src="js/kelas/Pemasok.js"></script>
+<script src="js/kelas/Barang.js"></script>
+<script src="js/kelas/TransaksiStok.js"></script>
+<script src="js/kelas/Pembelian.js"></script>
+<script src="js/kelas/Penjualan.js"></script>
+<script src="js/kelas/ManajemenStok.js"></script>
+<script src="js/util.js"></script>
+<script src="js/data-awal.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
